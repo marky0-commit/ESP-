@@ -2,10 +2,13 @@ package esp;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Checkbox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.network.chat.Component;
 
+import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
@@ -19,10 +22,9 @@ public final class EspFilterScreen extends Screen {
 	private static final int PANEL_BG = 0xF0181A1F;
 	private static final int PANEL_BORDER = 0xFF33363D;
 	private static final int ACCENT = 0xFF4DA6FF;
-	private static final int LABEL = 0xFFD8D8D8;
 	private static final int MUTED = 0xFF8A8A8A;
-	private static final int ROW_ALT = 0x10FFFFFF;
-	private static final int ROW_HOVER = 0x28FFFFFF;
+
+	private static final MouseButtonEvent CLICK = new MouseButtonEvent(0, 0, new MouseButtonInfo(0, 0));
 
 	private final Screen parent;
 	private final String title;
@@ -30,6 +32,7 @@ public final class EspFilterScreen extends Screen {
 	private final List<EspFilters.Entry> entries;
 	private final Set<String> selected = new LinkedHashSet<>();
 	private final Consumer<Set<String>> apply;
+	private final List<Checkbox> checkboxes = new ArrayList<>();
 	private boolean changed;
 
 	private int panelX;
@@ -84,9 +87,26 @@ public final class EspFilterScreen extends Screen {
 		maxScroll = Math.max(0, entries.size() - visibleRows);
 		scrollRow = Math.clamp(scrollRow, 0, maxScroll);
 
-		addRenderableWidget(Button.builder(Component.literal("All"), button -> selectAll())
+		checkboxes.clear();
+		for (EspFilters.Entry entry : entries) {
+			String id = entry.id();
+			Checkbox checkbox = Checkbox.builder(Component.literal(entry.label()), font)
+				.pos(listLeft + 4, -50)
+				.selected(selected.contains(id))
+				.maxWidth(listRight - listLeft - 8)
+				.onValueChange((box, value) -> {
+					if (value) selected.add(id); else selected.remove(id);
+					changed = true;
+				})
+				.build();
+			checkboxes.add(checkbox);
+			addRenderableWidget(checkbox);
+		}
+		layoutRows();
+
+		addRenderableWidget(Button.builder(Component.literal("All"), button -> setAll(true))
 			.bounds(panelX + panelW - 102, panelY + 10, 40, 20).build());
-		addRenderableWidget(Button.builder(Component.literal("None"), button -> selectNone())
+		addRenderableWidget(Button.builder(Component.literal("None"), button -> setAll(false))
 			.bounds(panelX + panelW - 58, panelY + 10, 40, 20).build());
 		addRenderableWidget(Button.builder(Component.literal("Done"), button -> onClose())
 			.bounds(panelX + (panelW - 90) / 2, panelY + panelH - 30, 90, 20).build());
@@ -101,30 +121,6 @@ public final class EspFilterScreen extends Screen {
 		graphics.text(font, title, panelX + 18, panelY + 12, 0xFFFFFFFF, false);
 		graphics.text(font, subtitle, panelX + 18, panelY + 26, MUTED, false);
 		graphics.fill(panelX + 18, panelY + 40, panelX + panelW - 18, panelY + 41, PANEL_BORDER);
-
-		int rowY = listTop;
-		graphics.enableScissor(listLeft, listTop, listRight, listBottom);
-		for (int index = scrollRow; index < entries.size() && rowY < listBottom; index++) {
-			EspFilters.Entry entry = entries.get(index);
-			boolean checked = selected.contains(entry.id());
-			boolean hovered = mouseX >= listLeft && mouseX < listRight && mouseY >= rowY && mouseY < rowY + ROW_HEIGHT;
-
-			if (hovered) {
-				graphics.fill(listLeft, rowY, listRight, rowY + ROW_HEIGHT, ROW_HOVER);
-			} else if (index % 2 == 0) {
-				graphics.fill(listLeft, rowY, listRight, rowY + ROW_HEIGHT, ROW_ALT);
-			}
-
-			int boxX = listLeft + 4;
-			int boxY = rowY + 5;
-			graphics.fill(boxX, boxY, boxX + 10, boxY + 10, 0xFF2A2D34);
-			graphics.outline(boxX, boxY, 10, 10, 0xFF777C86);
-			if (checked) graphics.fill(boxX + 2, boxY + 2, boxX + 8, boxY + 8, ACCENT);
-
-			graphics.text(font, entry.label(), listLeft + 20, rowY + 6, checked ? LABEL : MUTED, false);
-			rowY += ROW_HEIGHT;
-		}
-		graphics.disableScissor();
 
 		drawScrollbar(graphics);
 
@@ -149,45 +145,41 @@ public final class EspFilterScreen extends Screen {
 	}
 
 	@Override
-	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-		if (event.button() == 0) {
-			int index = rowAt(event.x(), event.y());
-			if (index >= 0) {
-				String id = entries.get(index).id();
-				if (!selected.remove(id)) selected.add(id);
-				changed = true;
-				return true;
-			}
-		}
-		return super.mouseClicked(event, doubleClick);
-	}
-
-	@Override
 	public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
 		if (mouseX >= listLeft && mouseX < listRight && mouseY >= listTop && mouseY < listBottom) {
 			if (maxScroll > 0) {
-				scrollRow = Math.clamp(scrollRow - (int) Math.signum(scrollY), 0, maxScroll);
+				int next = Math.clamp(scrollRow - (int) Math.signum(scrollY), 0, maxScroll);
+				if (next != scrollRow) {
+					scrollRow = next;
+					layoutRows();
+				}
 			}
 			return true;
 		}
 		return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
 	}
 
-	private int rowAt(double mouseX, double mouseY) {
-		if (mouseX < listLeft || mouseX >= listRight || mouseY < listTop || mouseY >= listBottom) return -1;
-		int index = scrollRow + (int) ((mouseY - listTop) / ROW_HEIGHT);
-		return index < entries.size() ? index : -1;
+	private void layoutRows() {
+		for (int index = 0; index < checkboxes.size(); index++) {
+			Checkbox checkbox = checkboxes.get(index);
+			int row = index - scrollRow;
+			if (row >= 0 && row < visibleRows) {
+				checkbox.setX(listLeft + 4);
+				checkbox.setY(listTop + row * ROW_HEIGHT + 1);
+				checkbox.visible = true;
+				checkbox.active = true;
+			} else {
+				checkbox.setY(-50);
+				checkbox.visible = false;
+				checkbox.active = false;
+			}
+		}
 	}
 
-	private void selectAll() {
-		selected.clear();
-		for (EspFilters.Entry entry : entries) selected.add(entry.id());
-		changed = true;
-	}
-
-	private void selectNone() {
-		selected.clear();
-		changed = true;
+	private void setAll(boolean value) {
+		for (Checkbox checkbox : checkboxes) {
+			if (checkbox.selected() != value) checkbox.onPress(CLICK);
+		}
 	}
 
 	@Override

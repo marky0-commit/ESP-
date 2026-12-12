@@ -3,7 +3,7 @@ package esp;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.BlockEntityTypes;
 
@@ -36,7 +36,8 @@ public final class EspFilters {
 	public static List<Entry> mobs() {
 		List<Entry> entries = new ArrayList<>();
 		for (EntityType<?> type : BuiltInRegistries.ENTITY_TYPE) {
-			if (!Mob.class.isAssignableFrom(type.getBaseClass())) continue;
+			// getBaseClass() is Entity for every type in 26.3, so category is the mob test.
+			if (type.getCategory() == MobCategory.MISC) continue;
 			Identifier id = EntityType.getKey(type);
 			if (id == null) continue;
 			entries.add(new Entry(id.toString(), type.getDescription().getString()));
