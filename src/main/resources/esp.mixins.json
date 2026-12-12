@@ -1,0 +1,12 @@
+{
+	"required": true,
+	"package": "esp.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"DebugRendererMixin",
+		"GlowMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}
