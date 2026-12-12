@@ -4,7 +4,7 @@
 	"version": "${version}",
 	"name": "ESP+",
 	"description": "Tracks players, mobs, dropped items and containers through walls. Open settings with Right Shift.",
-	"license": "CC0-1.0",
+	"license": "MIT",
 	"environment": "client",
 	"entrypoints": {
 		"client": [
