@@ -7,8 +7,10 @@ Client-side Fabric mod for **Minecraft 26.3** that tracks players, mobs, dropped
 - **Players** — box, tracer and label with health; color shifts green → red by health.
 - **Hostile mobs** — red boxes and tracers.
 - **Passive mobs** — green boxes and tracers.
+- **Per-type mob filter** — checkbox list of every mob type; track only the ones you choose.
 - **Dropped items** — yellow label with item name and stack count.
 - **Containers** — chests, barrels, shulker boxes, hoppers and other container blocks, scanned from loaded chunks once per second.
+- **Per-type container filter** — checkbox list of chest, trapped chest, barrel, shulker box, hopper, dispenser, dropper, furnace, smoker, blast furnace, brewing stand, crafter, chiseled bookshelf, shelf and decorated pot.
 - **Spectators and invisible/vanished players** — still tracked, labeled `[SPEC]` or `[VANISH]`.
 - **Team list** — add friends to get a custom highlight color and a `★` marker.
 - **Ignore list** — hide specific players completely.
@@ -31,6 +33,7 @@ Open with `Right Shift`:
 
 - **General** — master toggle, HUD
 - **Tracked categories** — players, hostile mobs, passive mobs, dropped items, containers
+- **Mob / container filters** — `Mobs...` and `Containers...` open scrollable checkbox lists (All / None / Done)
 - **Special players** — spectators, invisible / vanished
 - **Rendering** — box, tracer, labels, glow
 - **Trace range** — slider, 8–128 blocks

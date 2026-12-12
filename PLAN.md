@@ -23,7 +23,8 @@ Client-only Fabric mod that makes important things easy to track:
 | Hitbox | Vanilla 26.3 `Gizmos.cuboid(...).setAlwaysOnTop()`; interpolated bounding box. |
 | Tracers | `Gizmos.line(...)` from 1 block in front of the camera to the target center, always on top. |
 | Labels | `Gizmos.billboardText` above the target: `Name  18.0 HP`, item name/count, container name. |
-| Containers | Loaded chunk block entities re-scanned every second (`BaseContainerBlockEntity`), cached per level. |
+| Containers | Loaded chunk block entities re-scanned every second (`Container`), filtered by selected block entity type and cached per level. |
+| Type filters | `EspFilters` builds the full mob registry list and the supported container list. `EspFilterScreen` is a scrollable checkbox list with All / None / Done. |
 | Config | `config/esp.json`, saved from the settings screen. |
 | Settings UI | `EspScreen`: two-column panel with General, Tracked Categories, Special Players, Rendering, Range, Team and Ignored sections. |
 | HUD | `EspHud` panel: category states, feature states, special-player states, team/ignore counts, range. |
@@ -42,6 +43,7 @@ Colors: players are green → red by health (team color overrides), spectators p
 - Trace Range: 8–128 blocks
 - Team / Friends: add/remove names, cycle highlight color
 - Ignored Players: add/remove names
+- Mob / Container Filters: scrollable checkbox lists of every mob and supported container type
 - Team and ignore lists cannot contain the same name at once.
 
 ## Keys
@@ -63,8 +65,10 @@ Esp/
   src/main/resources/fabric.mod.json, esp.mixins.json
   src/main/java/esp/
     EspClient.java               init, keybinds, tracking + gizmo rendering
-    EspConfig.java               config load/save, categories, team/ignore lists
+    EspConfig.java               config load/save, categories, team/ignore lists, type filters
     EspCategory.java             tracked category definitions + colors
+    EspFilters.java              registry-backed mob list and container type list
+    EspFilterScreen.java         scrollable checkbox list screen
     EspScreen.java               keybind-opened settings screen
     EspHud.java                  on-screen status panel
     mixin/DebugRendererMixin.java per-frame hook

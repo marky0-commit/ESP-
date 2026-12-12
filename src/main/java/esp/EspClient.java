@@ -23,7 +23,8 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
-import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
+import net.minecraft.world.Nameable;
+import net.minecraft.world.Container;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.AABB;
@@ -88,8 +89,8 @@ public class EspClient implements ClientModInitializer {
 			return true;
 		}
 		if (entity instanceof ItemEntity) return cfg.items;
-		if (entity instanceof Enemy) return cfg.hostile;
-		if (entity instanceof Mob) return cfg.passive;
+		if (entity instanceof Enemy) return cfg.hostile && cfg.mobAllowed(entity.getType());
+		if (entity instanceof Mob) return cfg.passive && cfg.mobAllowed(entity.getType());
 		return false;
 	}
 
@@ -187,10 +188,12 @@ public class EspClient implements ClientModInitializer {
 				LevelChunk chunk = level.getChunk(chunkX, chunkZ);
 				if (chunk == null) continue;
 				for (BlockEntity blockEntity : chunk.getBlockEntities().values()) {
-					if (!(blockEntity instanceof BaseContainerBlockEntity container)) continue;
-					BlockPos pos = container.getBlockPos();
+					if (!(blockEntity instanceof Container)) continue;
+					if (!config.containerAllowed(blockEntity.getType())) continue;
+					BlockPos pos = blockEntity.getBlockPos();
 					if (Vec3.atCenterOf(pos).distanceToSqr(center) > rangeSqr) continue;
-					found.add(new ContainerMark(pos, container.getName().getString()));
+					String name = blockEntity instanceof Nameable nameable ? nameable.getName().getString() : "Container";
+					found.add(new ContainerMark(pos, name));
 				}
 			}
 		}

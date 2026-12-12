@@ -3,6 +3,10 @@ package esp;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import org.slf4j.Logger;
 
 import java.io.IOException;
@@ -32,6 +36,10 @@ public final class EspConfig {
 
 	public boolean spectators = true;
 	public boolean invisible = true;
+
+	// null means "all types"; a set narrows tracking to the listed registry ids.
+	public Set<String> mobFilter;
+	public Set<String> containerFilter;
 
 	public int teamColor = 0xFF55FFFF;
 	public Set<String> team = new LinkedHashSet<>();
@@ -91,6 +99,26 @@ public final class EspConfig {
 
 	public boolean isTeam(String name) {
 		return contains(team, name);
+	}
+
+	public boolean mobAllowed(EntityType<?> type) {
+		if (mobFilter == null) return true;
+		Identifier id = EntityType.getKey(type);
+		return id != null && mobFilter.contains(id.toString());
+	}
+
+	public boolean containerAllowed(BlockEntityType<?> type) {
+		if (containerFilter == null) return true;
+		Identifier id = BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type);
+		return id != null && containerFilter.contains(id.toString());
+	}
+
+	public void setMobFilter(Set<String> filter) {
+		mobFilter = filter == null ? null : new LinkedHashSet<>(filter);
+	}
+
+	public void setContainerFilter(Set<String> filter) {
+		containerFilter = filter == null ? null : new LinkedHashSet<>(filter);
 	}
 
 	public boolean isIgnored(String name) {

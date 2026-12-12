@@ -103,6 +103,13 @@ public final class EspScreen extends Screen {
 			button.setMessage(colorLabel());
 		}).bounds(leftX, colorY, colW, 20).tooltip(Tooltip.create(Component.literal("Cycle the team highlight color"))).build());
 
+		int filterY = colorY + 24;
+		int filterHalf = (colW - 4) / 2;
+		addRenderableWidget(Button.builder(Component.literal("Mobs..."), button -> openMobFilter())
+			.bounds(leftX, filterY, filterHalf, 20).tooltip(Tooltip.create(Component.literal("Choose which mob types to track"))).build());
+		addRenderableWidget(Button.builder(Component.literal("Containers..."), button -> openContainerFilter())
+			.bounds(leftX + filterHalf + 4, filterY, colW - filterHalf - 4, 20).tooltip(Tooltip.create(Component.literal("Choose which container types to track"))).build());
+
 		featuresY = top;
 		int half = (colW - 4) / 2;
 		int featY = featuresY + 12;
@@ -161,6 +168,18 @@ public final class EspScreen extends Screen {
 
 		addRenderableWidget(Button.builder(Component.literal("Done"), button -> onClose())
 			.bounds(panelX + (panelW - 90) / 2, panelY + panelH - 28, 90, 20).build());
+	}
+
+	private void openMobFilter() {
+		minecraft.setScreenAndShow(new EspFilterScreen(this, "MOB TYPES",
+			"Checked mobs are tracked when Hostile or Passive is on.",
+			EspFilters.mobs(), EspClient.config.mobFilter, EspClient.config::setMobFilter));
+	}
+
+	private void openContainerFilter() {
+		minecraft.setScreenAndShow(new EspFilterScreen(this, "CONTAINER TYPES",
+			"Checked containers are tracked when Containers is on.",
+			EspFilters.containers(), EspClient.config.containerFilter, EspClient.config::setContainerFilter));
 	}
 
 	@Override
