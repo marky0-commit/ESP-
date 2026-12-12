@@ -33,7 +33,7 @@ Open with `Right Shift`:
 
 - **General** — master toggle, HUD
 - **Tracked categories** — players, hostile mobs, passive mobs, dropped items, containers
-- **Mob / container filters** — `Mobs...` and `Containers...` open scrollable checkbox lists (All / None / Done)
+- **Mob / container filters** — `Mobs...` and `Containers...` open scrollable, searchable checkbox lists (All / None / Done)
 - **Special players** — spectators, invisible / vanished
 - **Rendering** — box, tracer, labels, glow
 - **Trace range** — slider, 8–128 blocks
@@ -47,7 +47,7 @@ Settings are stored in `config/esp.json`.
 1. Install **Fabric Loader 0.20.1+** for Minecraft **26.3**.
 2. Install **Fabric API** for 26.3.
 3. Use **Java 25**.
-4. Put `esp-plus-1.1.1.jar` into `.minecraft/mods`.
+4. Put `esp-plus-1.1.2.jar` into `.minecraft/mods`.
 5. Launch the game.
 
 ## Build
@@ -58,7 +58,7 @@ set JAVA_HOME=C:\Program Files\Eclipse Adoptium\jdk-25.0.5.10002-hotspot
 gradlew.bat build
 ```
 
-The jar is written to `build/libs/esp-plus-1.1.1.jar`.
+The jar is written to `build/libs/esp-plus-1.1.2.jar`.
 
 ## Compatibility
 

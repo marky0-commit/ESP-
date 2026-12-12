@@ -3,6 +3,7 @@ package esp;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Checkbox;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
@@ -11,6 +12,7 @@ import net.minecraft.network.chat.Component;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.function.Consumer;
 
@@ -33,6 +35,7 @@ public final class EspFilterScreen extends Screen {
 	private final Set<String> selected = new LinkedHashSet<>();
 	private final Consumer<Set<String>> apply;
 	private final List<Checkbox> checkboxes = new ArrayList<>();
+	private final List<Integer> shown = new ArrayList<>();
 	private boolean changed;
 
 	private int panelX;
@@ -80,12 +83,10 @@ public final class EspFilterScreen extends Screen {
 		panelY = (height - panelH) / 2;
 
 		listLeft = panelX + 18;
-		listTop = panelY + 52;
+		listTop = panelY + 70;
 		listRight = panelX + panelW - 26;
 		listBottom = panelY + panelH - 44;
 		visibleRows = Math.max(1, (listBottom - listTop) / ROW_HEIGHT);
-		maxScroll = Math.max(0, entries.size() - visibleRows);
-		scrollRow = Math.clamp(scrollRow, 0, maxScroll);
 
 		checkboxes.clear();
 		for (EspFilters.Entry entry : entries) {
@@ -102,7 +103,15 @@ public final class EspFilterScreen extends Screen {
 			checkboxes.add(checkbox);
 			addRenderableWidget(checkbox);
 		}
-		layoutRows();
+
+		EditBox search = new EditBox(font, listLeft, panelY + 44, listRight - listLeft, 18,
+			Component.literal("Search"));
+		search.setHint(Component.literal("Search..."));
+		search.setResponder(this::applySearch);
+		addRenderableWidget(search);
+		setFocused(search);
+
+		applySearch("");
 
 		addRenderableWidget(Button.builder(Component.literal("All"), button -> setAll(true))
 			.bounds(panelX + panelW - 102, panelY + 10, 40, 20).build());
@@ -124,6 +133,10 @@ public final class EspFilterScreen extends Screen {
 
 		drawScrollbar(graphics);
 
+		if (shown.isEmpty()) {
+			graphics.text(font, "No matches", listLeft + 4, listTop + 4, MUTED, false);
+		}
+
 		graphics.text(font, selected.size() + " of " + entries.size() + " selected", panelX + 18, panelY + panelH - 24, MUTED, false);
 		graphics.text(font, "ESC to go back", panelX + panelW - 100, panelY + panelH - 24, MUTED, false);
 
@@ -139,9 +152,22 @@ public final class EspFilterScreen extends Screen {
 		graphics.fill(trackX, trackTop, trackX + 4, trackBottom, 0xFF2A2D34);
 
 		int trackHeight = trackBottom - trackTop;
-		int thumbHeight = Math.max(14, trackHeight * visibleRows / entries.size());
+		int thumbHeight = Math.max(14, trackHeight * visibleRows / shown.size());
 		int thumbY = trackTop + (trackHeight - thumbHeight) * scrollRow / maxScroll;
 		graphics.fill(trackX, thumbY, trackX + 4, thumbY + thumbHeight, ACCENT);
+	}
+
+	private void applySearch(String text) {
+		shown.clear();
+		String query = text.trim().toLowerCase(Locale.ROOT);
+		for (int index = 0; index < entries.size(); index++) {
+			if (query.isEmpty() || entries.get(index).label().toLowerCase(Locale.ROOT).contains(query)) {
+				shown.add(index);
+			}
+		}
+		scrollRow = 0;
+		maxScroll = Math.max(0, shown.size() - visibleRows);
+		layoutRows();
 	}
 
 	@Override
@@ -160,24 +186,24 @@ public final class EspFilterScreen extends Screen {
 	}
 
 	private void layoutRows() {
-		for (int index = 0; index < checkboxes.size(); index++) {
-			Checkbox checkbox = checkboxes.get(index);
-			int row = index - scrollRow;
-			if (row >= 0 && row < visibleRows) {
-				checkbox.setX(listLeft + 4);
-				checkbox.setY(listTop + row * ROW_HEIGHT + 1);
-				checkbox.visible = true;
-				checkbox.active = true;
-			} else {
-				checkbox.setY(-50);
-				checkbox.visible = false;
-				checkbox.active = false;
-			}
+		for (Checkbox checkbox : checkboxes) {
+			checkbox.setY(-50);
+			checkbox.visible = false;
+			checkbox.active = false;
+		}
+		int end = Math.min(shown.size(), scrollRow + visibleRows);
+		for (int position = scrollRow; position < end; position++) {
+			Checkbox checkbox = checkboxes.get(shown.get(position));
+			checkbox.setX(listLeft + 4);
+			checkbox.setY(listTop + (position - scrollRow) * ROW_HEIGHT + 1);
+			checkbox.visible = true;
+			checkbox.active = true;
 		}
 	}
 
 	private void setAll(boolean value) {
-		for (Checkbox checkbox : checkboxes) {
+		for (int index : shown) {
+			Checkbox checkbox = checkboxes.get(index);
 			if (checkbox.selected() != value) checkbox.onPress(CLICK);
 		}
 	}

@@ -43,7 +43,7 @@ Colors: players are green → red by health (team color overrides), spectators p
 - Trace Range: 8–128 blocks
 - Team / Friends: add/remove names, cycle highlight color
 - Ignored Players: add/remove names
-- Mob / Container Filters: scrollable checkbox lists of every mob and supported container type
+- Mob / Container Filters: scrollable, searchable checkbox lists of every mob and supported container type
 - Team and ignore lists cannot contain the same name at once.
 
 ## Keys
@@ -80,7 +80,7 @@ Esp/
 $env:JAVA_HOME='C:\Program Files\Eclipse Adoptium\jdk-25.0.5.10002-hotspot'
 .\gradlew.bat build
 ```
-Jar: `build/libs/esp-plus-1.1.0.jar` → `.minecraft/mods` with Fabric Loader 0.20.1+ and Fabric API for 26.3.
+Jar: `build/libs/esp-plus-1.1.2.jar` → `.minecraft/mods` with Fabric Loader 0.20.1+ and Fabric API for 26.3.
 Test in dev: `.\gradlew.bat runClient`.
 
 ## Risks / unknowns
